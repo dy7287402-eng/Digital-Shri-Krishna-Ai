@@ -1,0 +1,6 @@
+{
+  "name": "Digital Certification",
+  "description": "Bhagavad Gita knowledge center, devotional life guidance, voice & avatar experience, meditation, and daily wisdom inspired by Shri Krishna's teachings.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

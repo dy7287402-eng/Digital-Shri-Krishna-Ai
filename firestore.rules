@@ -1,0 +1,382 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email_verified == true && request.auth.token.email == 'dy7287402@gmail.com')
+      );
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.email is string && data.email.size() <= 120 &&
+             (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+             data.preferredLanguage in ['hi', 'en'] &&
+             data.themeMode in ['day', 'night', 'system'] &&
+             data.dailyGoalMinutes is int && data.dailyGoalMinutes >= 1 && data.dailyGoalMinutes <= 180 &&
+             data.notificationsEnabled is bool;
+    }
+
+    function isValidBookmark(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.chapterNumber is int && data.chapterNumber >= 1 && data.chapterNumber <= 18 &&
+             data.verseNumber is int && data.verseNumber >= 1 && data.verseNumber <= 78 &&
+             data.sanskrit is string && data.sanskrit.size() >= 1 && data.sanskrit.size() <= 1500 &&
+             data.hindiMeaning is string && data.hindiMeaning.size() >= 1 && data.hindiMeaning.size() <= 2000 &&
+             data.note is string && data.note.size() <= 1000;
+    }
+
+    function isValidConversation(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.topicKey is string && data.topicKey.size() >= 1 && data.topicKey.size() <= 80 &&
+             data.mode in ['text', 'voice', 'live'] &&
+             data.userMessage is string && data.userMessage.size() >= 1 && data.userMessage.size() <= 2000 &&
+             data.krishnaReply is string && data.krishnaReply.size() >= 1 && data.krishnaReply.size() <= 6000 &&
+             data.citedShloka is string && data.citedShloka.size() <= 200;
+    }
+
+    function isValidJournalEntry(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.reflection is string && data.reflection.size() >= 1 && data.reflection.size() <= 3000 &&
+             data.mood is string && data.mood.size() >= 1 && data.mood.size() <= 40 &&
+             data.promptType in ['morning', 'night', 'lesson', 'journal'];
+    }
+
+    function isValidAppContent(data) {
+      return data.contentType in ['daily_message', 'gita_shloka', 'ai_settings', 'announcement'] &&
+             data.titleHi is string && data.titleHi.size() >= 1 && data.titleHi.size() <= 200 &&
+             data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 200 &&
+             data.bodyHi is string && data.bodyHi.size() >= 1 && data.bodyHi.size() <= 4000 &&
+             data.bodyEn is string && data.bodyEn.size() >= 1 && data.bodyEn.size() <= 4000 &&
+             data.chapter is int && data.chapter >= 0 && data.chapter <= 18 &&
+             data.verse is int && data.verse >= 0 && data.verse <= 78 &&
+             data.active is bool &&
+             data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128;
+    }
+
+    function isValidUserReport(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.category in ['feedback', 'content_accuracy', 'safety', 'bug'] &&
+             data.message is string && data.message.size() >= 5 && data.message.size() <= 2000 &&
+             data.status in ['open', 'reviewed', 'resolved'] &&
+             data.adminNote is string && data.adminNote.size() <= 1000;
+    }
+
+    function isValidGitaDatasetRecord(data) {
+      return data.chapter_id is int && data.chapter_id >= 1 && data.chapter_id <= 18 &&
+             data.chapter_name is string && data.chapter_name.size() >= 1 && data.chapter_name.size() <= 120 &&
+             data.shloka_number is int && data.shloka_number >= 1 && data.shloka_number <= 78 &&
+             data.sanskrit_text is string && data.sanskrit_text.size() >= 1 && data.sanskrit_text.size() <= 2500 &&
+             data.hindi_translation is string && data.hindi_translation.size() <= 4000 &&
+             data.hindi_bhavarth is string && data.hindi_bhavarth.size() <= 6000 &&
+             data.english_translation is string && data.english_translation.size() <= 4000 &&
+             data.chapter_summary is string && data.chapter_summary.size() <= 2000 &&
+             data.source_reference is string && data.source_reference.size() >= 1 && data.source_reference.size() <= 500 &&
+             data.active is bool &&
+             data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128;
+    }
+
+    function isValidDatasetBackup(data) {
+      return data.label is string && data.label.size() >= 1 && data.label.size() <= 140 &&
+             data.record_count is int && data.record_count >= 0 && data.record_count <= 2000 &&
+             data.chapters_complete is int && data.chapters_complete >= 0 && data.chapters_complete <= 18 &&
+             data.bhavarth_count is int && data.bhavarth_count >= 0 && data.bhavarth_count <= 2000 &&
+             data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 &&
+             data.checksum is string && data.checksum.size() >= 1 && data.checksum.size() <= 128 &&
+             data.notes is string && data.notes.size() <= 1000;
+    }
+
+    function isValidReadingProgress(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.chapter_id is int && data.chapter_id >= 1 && data.chapter_id <= 18 &&
+             data.last_shloka_number is int && data.last_shloka_number >= 1 && data.last_shloka_number <= 78 &&
+             data.completed_shlokas is int && data.completed_shlokas >= 0 && data.completed_shlokas <= 78 &&
+             data.percent_complete is int && data.percent_complete >= 0 && data.percent_complete <= 100;
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) && request.auth.uid == adminUid;
+      allow list, create, update, delete: if false;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isOwner(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'email', 'preferredLanguage', 'themeMode', 'dailyGoalMinutes', 'notificationsEnabled', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'photoUrl', 'preferredLanguage', 'themeMode', 'dailyGoalMinutes', 'notificationsEnabled', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       (
+                         (isOwner(userId) &&
+                          incoming().userId == existing().userId &&
+                          incoming().createdAt == existing().createdAt &&
+                          incoming().updatedAt is timestamp &&
+                          incoming().updatedAt <= request.time &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'photoUrl', 'preferredLanguage', 'themeMode', 'dailyGoalMinutes', 'notificationsEnabled', 'updatedAt'])) ||
+                         (isAdmin() &&
+                          incoming().userId == existing().userId &&
+                          incoming().createdAt == existing().createdAt &&
+                          incoming().updatedAt is timestamp &&
+                          incoming().updatedAt <= request.time)
+                       );
+
+      allow delete: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+
+      match /bookmarks/{bookmarkId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(bookmarkId) && isOwner(userId);
+        allow list: if isSignedIn() && isOwner(userId);
+
+        allow create: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(bookmarkId) &&
+                         isOwner(userId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'chapterNumber', 'verseNumber', 'sanskrit', 'hindiMeaning', 'note', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'chapterNumber', 'verseNumber', 'sanskrit', 'hindiMeaning', 'note', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp &&
+                         incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         isValidBookmark(incoming());
+
+        allow update: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(bookmarkId) &&
+                         isValidBookmark(incoming()) &&
+                         isOwner(userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['note', 'updatedAt']);
+
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(bookmarkId) && isOwner(userId);
+      }
+
+      match /conversations/{conversationId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(conversationId) && isOwner(userId);
+        allow list: if isSignedIn() && isOwner(userId);
+
+        allow create: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(conversationId) &&
+                         isOwner(userId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'topicKey', 'mode', 'userMessage', 'krishnaReply', 'citedShloka', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'topicKey', 'mode', 'userMessage', 'krishnaReply', 'citedShloka', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp &&
+                         incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         isValidConversation(incoming());
+
+        allow update: if false;
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(conversationId) && isOwner(userId);
+      }
+
+      match /journal/{entryId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(entryId) && isOwner(userId);
+        allow list: if isSignedIn() && isOwner(userId);
+
+        allow create: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(entryId) &&
+                         isOwner(userId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'title', 'reflection', 'mood', 'promptType', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'reflection', 'mood', 'promptType', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp &&
+                         incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         isValidJournalEntry(incoming());
+
+        allow update: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(entryId) &&
+                         isValidJournalEntry(incoming()) &&
+                         isOwner(userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'reflection', 'mood', 'promptType', 'updatedAt']);
+
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(entryId) && isOwner(userId);
+      }
+
+      match /reading_progress/{chapterId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(chapterId) && isOwner(userId);
+        allow list: if isSignedIn() && isOwner(userId);
+
+        allow create: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(chapterId) &&
+                         isOwner(userId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'chapter_id', 'last_shloka_number', 'completed_shlokas', 'percent_complete', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'chapter_id', 'last_shloka_number', 'completed_shlokas', 'percent_complete', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp &&
+                         incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         isValidReadingProgress(incoming());
+
+        allow update: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(chapterId) &&
+                         isValidReadingProgress(incoming()) &&
+                         isOwner(userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().chapter_id == existing().chapter_id &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['last_shloka_number', 'completed_shlokas', 'percent_complete', 'updatedAt']);
+
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(chapterId) && isOwner(userId);
+      }
+    }
+
+    match /app_content/{contentId} {
+      allow get: if isSignedIn() && isValidId(contentId) && (existing().active == true || isAdmin());
+      allow list: if isSignedIn() && (existing().active == true || isAdmin());
+
+      allow create: if isAdmin() &&
+                       isValidId(contentId) &&
+                       incoming().updatedBy == request.auth.uid &&
+                       incoming().keys().hasAll(['contentType', 'titleHi', 'titleEn', 'bodyHi', 'bodyEn', 'chapter', 'verse', 'active', 'updatedBy', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['contentType', 'titleHi', 'titleEn', 'bodyHi', 'bodyEn', 'chapter', 'verse', 'active', 'updatedBy', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidAppContent(incoming());
+
+      allow update: if isAdmin() &&
+                       isValidId(contentId) &&
+                       isValidAppContent(incoming()) &&
+                       incoming().updatedBy == request.auth.uid &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['contentType', 'titleHi', 'titleEn', 'bodyHi', 'bodyEn', 'chapter', 'verse', 'active', 'updatedBy', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(contentId);
+    }
+
+    match /user_reports/{reportId} {
+      allow get: if isSignedIn() && isValidId(reportId) && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn() &&
+                       isValidId(reportId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().status == 'open' &&
+                       incoming().adminNote == '' &&
+                       incoming().keys().hasAll(['userId', 'category', 'message', 'status', 'adminNote', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'category', 'message', 'status', 'adminNote', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidUserReport(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(reportId) &&
+                       isValidUserReport(incoming()) &&
+                       isAdmin() &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNote', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(reportId) && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    match /gita_dataset/{shlokaDocId} {
+      allow get: if isSignedIn() && isValidId(shlokaDocId) && (existing().active == true || isAdmin());
+      allow list: if isSignedIn() && (existing().active == true || isAdmin());
+
+      allow create: if isAdmin() &&
+                       isValidId(shlokaDocId) &&
+                       incoming().updatedBy == request.auth.uid &&
+                       incoming().keys().hasAll(['chapter_id', 'chapter_name', 'shloka_number', 'sanskrit_text', 'hindi_translation', 'hindi_bhavarth', 'english_translation', 'chapter_summary', 'source_reference', 'active', 'updatedBy', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['chapter_id', 'chapter_name', 'shloka_number', 'sanskrit_text', 'hindi_translation', 'hindi_bhavarth', 'english_translation', 'chapter_summary', 'source_reference', 'active', 'updatedBy', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidGitaDatasetRecord(incoming());
+
+      allow update: if isAdmin() &&
+                       isValidId(shlokaDocId) &&
+                       isValidGitaDatasetRecord(incoming()) &&
+                       incoming().updatedBy == request.auth.uid &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['chapter_id', 'chapter_name', 'shloka_number', 'sanskrit_text', 'hindi_translation', 'hindi_bhavarth', 'english_translation', 'chapter_summary', 'source_reference', 'active', 'updatedBy', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(shlokaDocId);
+    }
+
+    match /dataset_backups/{backupId} {
+      allow get: if isAdmin() && isValidId(backupId);
+      allow list: if isAdmin();
+
+      allow create: if isAdmin() &&
+                       isValidId(backupId) &&
+                       incoming().createdBy == request.auth.uid &&
+                       incoming().keys().hasAll(['label', 'record_count', 'chapters_complete', 'bhavarth_count', 'createdBy', 'checksum', 'notes', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['label', 'record_count', 'chapters_complete', 'bhavarth_count', 'createdBy', 'checksum', 'notes', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidDatasetBackup(incoming());
+
+      allow update, delete: if false;
+    }
+  }
+}

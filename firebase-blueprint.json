@@ -1,0 +1,194 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile and devotional preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the user." },
+        "displayName": { "type": "string", "description": "User's display name." },
+        "email": { "type": "string", "description": "User's email address." },
+        "photoUrl": { "type": "string", "description": "Optional photo URL or local image URI." },
+        "preferredLanguage": { "type": "string", "enum": ["hi", "en"], "description": "UI & AI language preference." },
+        "themeMode": { "type": "string", "enum": ["day", "night", "system"], "description": "Day Light or Night Light theme." },
+        "dailyGoalMinutes": { "type": "integer", "description": "Daily Gita & meditation goal in minutes." },
+        "notificationsEnabled": { "type": "boolean", "description": "Whether daily reminders are enabled." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "displayName", "email", "preferredLanguage", "themeMode", "dailyGoalMinutes", "notificationsEnabled", "createdAt", "updatedAt"]
+    },
+    "BookmarkedShloka": {
+      "title": "BookmarkedShloka",
+      "description": "User-saved Bhagavad Gita shloka with optional personal note.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "chapterNumber": { "type": "integer" },
+        "verseNumber": { "type": "integer" },
+        "sanskrit": { "type": "string" },
+        "hindiMeaning": { "type": "string" },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "chapterNumber", "verseNumber", "sanskrit", "hindiMeaning", "note", "createdAt", "updatedAt"]
+    },
+    "ConversationTurn": {
+      "title": "ConversationTurn",
+      "description": "Saved AI guidance or Krishna AI conversation exchange.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "topicKey": { "type": "string" },
+        "mode": { "type": "string", "enum": ["text", "voice", "live"] },
+        "userMessage": { "type": "string" },
+        "krishnaReply": { "type": "string" },
+        "citedShloka": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "topicKey", "mode", "userMessage", "krishnaReply", "citedShloka", "createdAt", "updatedAt"]
+    },
+    "JournalEntry": {
+      "title": "JournalEntry",
+      "description": "Personal motivation journal and daily reflection entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "reflection": { "type": "string" },
+        "mood": { "type": "string" },
+        "promptType": { "type": "string", "enum": ["morning", "night", "lesson", "journal"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "reflection", "mood", "promptType", "createdAt", "updatedAt"]
+    },
+    "ManagedContent": {
+      "title": "ManagedContent",
+      "description": "Admin-managed daily messages, custom Gita shlokas, AI settings, and announcements.",
+      "type": "object",
+      "properties": {
+        "contentType": { "type": "string", "enum": ["daily_message", "gita_shloka", "ai_settings", "announcement"] },
+        "titleHi": { "type": "string" },
+        "titleEn": { "type": "string" },
+        "bodyHi": { "type": "string" },
+        "bodyEn": { "type": "string" },
+        "chapter": { "type": "integer" },
+        "verse": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "updatedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["contentType", "titleHi", "titleEn", "bodyHi", "bodyEn", "chapter", "verse", "active", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "UserReport": {
+      "title": "UserReport",
+      "description": "User feedback, safety concern, or content accuracy report.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "category": { "type": "string", "enum": ["feedback", "content_accuracy", "safety", "bug"] },
+        "message": { "type": "string" },
+        "status": { "type": "string", "enum": ["open", "reviewed", "resolved"] },
+        "adminNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "category", "message", "status", "adminNote", "createdAt", "updatedAt"]
+    },
+    "GitaDatasetRecord": {
+      "title": "GitaDatasetRecord",
+      "description": "Verified Bhagavad Gita shloka record in the managed dataset.",
+      "type": "object",
+      "properties": {
+        "chapter_id": { "type": "integer", "description": "Chapter number 1..18." },
+        "chapter_name": { "type": "string", "description": "Sanskrit Devanagari chapter name." },
+        "shloka_number": { "type": "integer", "description": "Shloka number within chapter." },
+        "sanskrit_text": { "type": "string", "description": "Original Sanskrit shloka in Devanagari." },
+        "hindi_translation": { "type": "string", "description": "Simple Hindi meaning." },
+        "hindi_bhavarth": { "type": "string", "description": "Optional simple Hindi explanation (bhavarth)." },
+        "english_translation": { "type": "string", "description": "Plain English translation." },
+        "chapter_summary": { "type": "string", "description": "Chapter summary in Hindi." },
+        "source_reference": { "type": "string", "description": "Documented source citation." },
+        "active": { "type": "boolean" },
+        "updatedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["chapter_id", "chapter_name", "shloka_number", "sanskrit_text", "hindi_translation", "hindi_bhavarth", "english_translation", "chapter_summary", "source_reference", "active", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "DatasetBackupMeta": {
+      "title": "DatasetBackupMeta",
+      "description": "Immutable admin backup metadata snapshot for the Bhagavad Gita dataset.",
+      "type": "object",
+      "properties": {
+        "label": { "type": "string" },
+        "record_count": { "type": "integer" },
+        "chapters_complete": { "type": "integer" },
+        "bhavarth_count": { "type": "integer" },
+        "createdBy": { "type": "string" },
+        "checksum": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["label", "record_count", "chapters_complete", "bhavarth_count", "createdBy", "checksum", "notes", "createdAt", "updatedAt"]
+    },
+    "ReadingProgress": {
+      "title": "ReadingProgress",
+      "description": "Per-user chapter reading progress for the digital Gita bookshelf and flipbook.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "chapter_id": { "type": "integer" },
+        "last_shloka_number": { "type": "integer" },
+        "completed_shlokas": { "type": "integer" },
+        "percent_complete": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "chapter_id", "last_shloka_number", "completed_shlokas", "percent_complete", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile documents isolated per authenticated UID."
+    },
+    "/users/{userId}/bookmarks/{bookmarkId}": {
+      "schema": { "$ref": "#/entities/BookmarkedShloka" },
+      "description": "User's saved Bhagavad Gita shlokas."
+    },
+    "/users/{userId}/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/ConversationTurn" },
+      "description": "User's private AI Krishna & Life Guidance conversation history."
+    },
+    "/users/{userId}/journal/{entryId}": {
+      "schema": { "$ref": "#/entities/JournalEntry" },
+      "description": "User's personal motivation journal and reflections."
+    },
+    "/app_content/{contentId}": {
+      "schema": { "$ref": "#/entities/ManagedContent" },
+      "description": "Admin-managed daily messages, Gita additions, and AI settings."
+    },
+    "/user_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/UserReport" },
+      "description": "User feedback and safety/content reports."
+    },
+    "/gita_dataset/{shlokaDocId}": {
+      "schema": { "$ref": "#/entities/GitaDatasetRecord" },
+      "description": "Admin-managed complete 700-shloka Bhagavad Gita dataset."
+    },
+    "/dataset_backups/{backupId}": {
+      "schema": { "$ref": "#/entities/DatasetBackupMeta" },
+      "description": "Immutable metadata snapshots for dataset backups (admin-only)."
+    },
+    "/users/{userId}/reading_progress/{chapterId}": {
+      "schema": { "$ref": "#/entities/ReadingProgress" },
+      "description": "Per-user reading progress per chapter."
+    }
+  }
+}
